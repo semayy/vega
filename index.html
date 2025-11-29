@@ -1,565 +1,435 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vega Trailer - 2026 Dijital Dönüşüm Stratejisi</title>
-    
-    <!-- Tailwind CSS (Tasarım Motoru) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- React ve ReactDOM (Core) -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    
-    <!-- Babel (JSX'i Tarayıcının anlaması için) -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    
-    <!-- Lucide Icons (React Versiyonu) -->
-    <script src="https://unpkg.com/lucide-react@latest/dist/lucide-react.js"></script>
+import React from 'react';
+import { 
+  Target, Cpu, Search, Mail, Layout, BarChart2, Shield, Globe, 
+  Users, Clock, Database, CheckCircle, Lock, Calendar, Table, 
+  Linkedin, AlertTriangle, CheckSquare, ChevronRight, Zap, 
+  TrendingUp, Award, MessageSquare, Smartphone, ShoppingBag, 
+  UserCheck, Briefcase, Fingerprint, Lightbulb, Layers, Video, 
+  Bot, PenTool 
+} from 'lucide-react';
 
-    <style>
-        /* Özel Font ve Kaydırma Çubuğu İyileştirmeleri */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
-</head>
-<body class="bg-[#F8FAFC]">
-    
-    <!-- React Uygulamasının Gömüleceği Kök Element -->
-    <div id="root"></div>
+// --- UI COMPONENTS ---
 
-    <!-- React Kodu -->
-    <script type="text/babel">
-        // 1. İkonları Global Scope'dan Çekiyoruz (Import yerine)
-        const { 
-            Target, Cpu, Search, Mail, Layout, BarChart2, Shield, Globe, 
-            Users, Clock, Database, CheckCircle, Lock, Calendar, Table, 
-            Linkedin, AlertTriangle, CheckSquare, ChevronRight, Zap, 
-            TrendingUp, Award, MessageSquare, Smartphone, ShoppingBag, 
-            UserCheck, Briefcase, Fingerprint, Lightbulb, Layers, Video, 
-            Bot, PenTool 
-        } = lucideReact;
+const CanvasCard = ({ title, icon: Icon, children, className = "", variant = "default" }) => {
+  const variants = {
+    default: "bg-white border-gray-100 hover:border-gray-200",
+    highlight: "bg-gradient-to-br from-white to-red-50/50 border-red-100 hover:border-red-200",
+    success: "bg-gradient-to-br from-white to-emerald-50/50 border-emerald-100 hover:border-emerald-200",
+    blue: "bg-gradient-to-br from-white to-blue-50/50 border-blue-100 hover:border-blue-200",
+    dark: "bg-slate-900 text-white border-slate-800",
+    whatsapp: "bg-gradient-to-br from-white to-green-50/50 border-green-100 hover:border-green-200",
+    special: "bg-gradient-to-br from-slate-50 to-white border-slate-200 shadow-md"
+  };
 
-        const React = window.React;
+  const iconColors = {
+    default: "text-red-600 bg-red-50",
+    highlight: "text-red-700 bg-white shadow-sm",
+    success: "text-emerald-600 bg-white shadow-sm",
+    blue: "text-blue-600 bg-white shadow-sm",
+    dark: "text-red-500 bg-slate-800",
+    whatsapp: "text-green-600 bg-white shadow-sm",
+    special: "text-slate-700 bg-slate-200"
+  };
 
-        // --- UI BİLEŞENLERİ ---
+  return (
+    <div className={`
+      relative p-5 rounded-3xl border shadow-sm transition-all duration-300 
+      hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 
+      flex flex-col h-full group
+      ${variants[variant] || variants.default} 
+      ${className}
+    `}>
+      <div className="flex items-center gap-3 mb-4">
+        <div className={`p-2 rounded-xl ${iconColors[variant] || iconColors.default} transition-colors`}>
+          <Icon className="w-5 h-5" strokeWidth={2.5} />
+        </div>
+        <h3 className={`font-bold uppercase text-xs tracking-widest ${variant === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          {title}
+        </h3>
+      </div>
+      <div className={`text-sm leading-relaxed flex-grow space-y-3 ${variant === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+        {children}
+      </div>
+    </div>
+  );
+};
 
-        const CanvasCard = ({ title, icon: Icon, children, className = "", variant = "default" }) => {
-            const variants = {
-                default: "bg-white border-gray-100 hover:border-gray-200",
-                highlight: "bg-gradient-to-br from-white to-red-50/50 border-red-100 hover:border-red-200",
-                success: "bg-gradient-to-br from-white to-emerald-50/50 border-emerald-100 hover:border-emerald-200",
-                blue: "bg-gradient-to-br from-white to-blue-50/50 border-blue-100 hover:border-blue-200",
-                dark: "bg-slate-900 text-white border-slate-800",
-                whatsapp: "bg-gradient-to-br from-white to-green-50/50 border-green-100 hover:border-green-200",
-                special: "bg-gradient-to-br from-slate-50 to-white border-slate-200 shadow-md"
-            };
+const BulletPoint = ({ text, highlight = false }) => (
+  <div className="flex items-start gap-3 group/item">
+    <div className={`
+      w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0 transition-all duration-300
+      ${highlight ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'bg-red-500 group-hover/item:scale-125'}
+    `}></div>
+    <span className={`text-xs leading-relaxed ${highlight ? 'font-semibold text-gray-800' : 'text-gray-600'}`}>{text}</span>
+  </div>
+);
 
-            const iconColors = {
-                default: "text-red-600 bg-red-50",
-                highlight: "text-red-700 bg-white shadow-sm",
-                success: "text-emerald-600 bg-white shadow-sm",
-                blue: "text-blue-600 bg-white shadow-sm",
-                dark: "text-red-500 bg-slate-800",
-                whatsapp: "text-green-600 bg-white shadow-sm",
-                special: "text-slate-700 bg-slate-200"
-            };
+const ComparisonCard = ({ category, oldSys, newSys, oldDesc, newDesc }) => (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-0 rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-slate-50 p-4 border-b md:border-b-0 md:border-r border-gray-100 relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-1 h-full bg-gray-200"></div>
+      <div className="flex items-center gap-2 mb-2">
+        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600 uppercase tracking-wide">Eski</span>
+        <h4 className="font-bold text-gray-700 text-xs">{category}</h4>
+      </div>
+      <div className="text-gray-900 font-bold text-sm mb-1 line-through decoration-red-400 decoration-2 opacity-70">{oldSys}</div>
+      <p className="text-[10px] text-gray-500 leading-snug">{oldDesc}</p>
+    </div>
+    <div className="bg-white p-4 relative overflow-hidden group">
+      <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]"></div>
+      <div className="flex items-center gap-2 mb-2">
+         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 uppercase tracking-wide flex items-center gap-1">
+           <Zap size={10} fill="currentColor" /> Yeni
+         </span>
+      </div>
+      <div className="text-gray-900 font-bold text-sm mb-1">{newSys}</div>
+      <p className="text-[10px] text-emerald-900/70 leading-snug">{newDesc}</p>
+    </div>
+  </div>
+);
 
-            return (
-                <div className={`
-                relative p-5 rounded-3xl border shadow-sm transition-all duration-300 
-                hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 
-                flex flex-col h-full group
-                ${variants[variant] || variants.default} 
-                ${className}
-                `}>
-                <div className="flex items-center gap-3 mb-4">
-                    <div className={`p-2 rounded-xl ${iconColors[variant] || iconColors.default} transition-colors`}>
-                    <Icon className="w-5 h-5" strokeWidth={2.5} />
-                    </div>
-                    <h3 className={`font-bold uppercase text-xs tracking-widest ${variant === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    {title}
-                    </h3>
-                </div>
-                <div className={`text-sm leading-relaxed flex-grow space-y-3 ${variant === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {children}
-                </div>
-                </div>
-            );
-        };
+const SimpleBarChart = ({ label, value, max, color = "bg-red-500" }) => (
+  <div className="mb-3">
+    <div className="flex justify-between text-[10px] uppercase font-bold text-gray-500 mb-1">
+      <span>{label}</span>
+      <span>{value}%</span>
+    </div>
+    <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div className={`h-full rounded-full ${color} transition-all duration-1000`} style={{ width: `${(value / max) * 100}%` }}></div>
+    </div>
+  </div>
+);
 
-        const BulletPoint = ({ text, highlight = false }) => (
-            <div className="flex items-start gap-3 group/item">
-                <div className={`
-                w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0 transition-all duration-300
-                ${highlight ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'bg-red-500 group-hover/item:scale-125'}
-                `}></div>
-                <span className={`text-xs leading-relaxed ${highlight ? 'font-semibold text-gray-800' : 'text-gray-600'}`}>{text}</span>
+const SwotBox = ({ label, items, type }) => {
+  const styles = {
+    S: "bg-emerald-50 border-emerald-100 text-emerald-800",
+    W: "bg-red-50 border-red-100 text-red-800",
+    O: "bg-blue-50 border-blue-100 text-blue-800",
+    T: "bg-amber-50 border-amber-100 text-amber-800"
+  };
+  return (
+    <div className={`p-3 rounded-xl border ${styles[type]} h-full`}>
+      <div className="font-black text-xs mb-2 flex items-center gap-1 opacity-80">
+        <span className="text-base">{type}</span> {label}
+      </div>
+      <ul className="space-y-1">
+        {items.map((item, i) => (
+          <li key={i} className="text-[10px] font-medium leading-tight flex items-start gap-1">
+            <span className="mt-0.5">•</span> {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+const ProfileFeature = ({ icon: Icon, title, desc }) => (
+  <div className="flex flex-col gap-2 p-4 rounded-2xl bg-white border border-gray-100 hover:border-slate-300 transition-colors shadow-sm h-full">
+    <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
+      <Icon size={20} strokeWidth={2} />
+    </div>
+    <h4 className="font-bold text-slate-900 text-sm mt-1">{title}</h4>
+    <p className="text-xs text-slate-500 leading-relaxed">{desc}</p>
+  </div>
+);
+
+const FutureServiceCard = ({ icon: Icon, title, items, colorClass, bgClass }) => (
+  <div className={`p-4 rounded-2xl border ${bgClass} hover:shadow-md transition-all duration-300 h-full`}>
+    <div className={`w-10 h-10 rounded-xl ${colorClass} text-white flex items-center justify-center mb-3 shadow-sm`}>
+      <Icon size={20} />
+    </div>
+    <h4 className="font-bold text-slate-800 text-sm mb-2">{title}</h4>
+    <ul className="space-y-1.5">
+      {items.map((item, i) => (
+        <li key={i} className="text-[10px] font-medium text-slate-600 flex items-center gap-1.5">
+          <span className={`w-1 h-1 rounded-full ${colorClass}`}></span>
+          {item}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+const VegaTrailerCanvas = () => {
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans p-4 md:p-8 selection:bg-red-100 selection:text-red-900">
+      
+      {/* HEADER */}
+      <div className="max-w-7xl mx-auto mb-8">
+        <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-6 relative overflow-hidden">
+          <div className="flex items-center gap-6 z-10">
+            <div className="w-16 h-16 bg-red-700 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-red-700/30">
+              <span className="font-black text-2xl tracking-tighter">V</span>
             </div>
-        );
-
-        const ComparisonCard = ({ category, oldSys, newSys, oldDesc, newDesc }) => (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-                <div className="bg-slate-50 p-4 border-b md:border-b-0 md:border-r border-gray-100 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-gray-200"></div>
-                <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600 uppercase tracking-wide">Eski</span>
-                    <h4 className="font-bold text-gray-700 text-xs">{category}</h4>
-                </div>
-                <div className="text-gray-900 font-bold text-sm mb-1 line-through decoration-red-400 decoration-2 opacity-70">{oldSys}</div>
-                <p className="text-[10px] text-gray-500 leading-snug">{oldDesc}</p>
-                </div>
-                <div className="bg-white p-4 relative overflow-hidden group">
-                <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]"></div>
-                <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 uppercase tracking-wide flex items-center gap-1">
-                    <Zap size={10} fill="currentColor" /> Yeni
-                    </span>
-                </div>
-                <div className="text-gray-900 font-bold text-sm mb-1">{newSys}</div>
-                <p className="text-[10px] text-emerald-900/70 leading-snug">{newDesc}</p>
-                </div>
+            <div>
+              <h1 className="text-3xl font-black text-slate-900 tracking-tight">VEGA TRAILER</h1>
+              <div className="flex items-center gap-2 mt-1 text-slate-500 font-medium">
+                <span>Kurumsal Dönüşüm & Marka Entegrasyonu</span>
+                <span className="w-1 h-1 rounded-full bg-slate-300"></span>
+                <span className="text-red-600 font-semibold">2026 Stratejik Planı</span>
+              </div>
             </div>
-        );
-
-        const SimpleBarChart = ({ label, value, max, color = "bg-red-500" }) => (
-            <div className="mb-3">
-                <div className="flex justify-between text-[10px] uppercase font-bold text-gray-500 mb-1">
-                <span>{label}</span>
-                <span>{value}%</span>
-                </div>
-                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                <div className={`h-full rounded-full ${color} transition-all duration-1000`} style={{ width: `${(value / max) * 100}%` }}></div>
-                </div>
+          </div>
+          <div className="flex items-center gap-4 bg-slate-50 px-5 py-3 rounded-2xl border border-slate-100 z-10">
+            <div className="text-right">
+              <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Proje Yöneticisi</div>
+              <div className="font-bold text-slate-800 text-lg">Semanur Ayyıldız</div>
             </div>
-        );
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white font-bold shadow-md">SA</div>
+          </div>
+          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 z-0"></div>
+        </div>
+      </div>
 
-        const SwotBox = ({ label, items, type }) => {
-            const styles = {
-                S: "bg-emerald-50 border-emerald-100 text-emerald-800",
-                W: "bg-red-50 border-red-100 text-red-800",
-                O: "bg-blue-50 border-blue-100 text-blue-800",
-                T: "bg-amber-50 border-amber-100 text-amber-800"
-            };
-            return (
-                <div className={`p-3 rounded-xl border ${styles[type]} h-full`}>
-                <div className="font-black text-xs mb-2 flex items-center gap-1 opacity-80">
-                    <span className="text-base">{type}</span> {label}
-                </div>
-                <ul className="space-y-1">
-                    {items.map((item, i) => (
-                    <li key={i} className="text-[10px] font-medium leading-tight flex items-start gap-1">
-                        <span className="mt-0.5">•</span> {item}
-                    </li>
-                    ))}
-                </ul>
-                </div>
-            );
-        };
+      {/* MAIN GRID */}
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 auto-rows-auto">
 
-        const ProfileFeature = ({ icon: Icon, title, desc }) => (
-            <div className="flex flex-col gap-2 p-4 rounded-2xl bg-white border border-gray-100 hover:border-slate-300 transition-colors shadow-sm h-full">
-                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
-                <Icon size={20} strokeWidth={2} />
+        {/* --- KOLON 1: Vizyon & Dil (Sol) --- */}
+        <div className="md:col-span-3 flex flex-col gap-5">
+          <CanvasCard title="Stratejik Vizyon" icon={Target} variant="highlight">
+            <p className="font-medium text-slate-900 italic border-l-2 border-red-500 pl-3 mb-3">
+              "40 yıllık endüstriyel mirası, modern teknolojinin diliyle dünyaya anlatmak."
+            </p>
+            <BulletPoint text="Global Güven İnşası: Avrupa pazarında 'Premium Partner' algısını yerleştirmek." />
+            <BulletPoint text="Sürdürülebilir İmaj: Zamandan bağımsız, tutarlı bir kurumsal kimlik." />
+          </CanvasCard>
+
+          <CanvasCard title="Kurumsal Dil & Bütünlük" icon={MessageSquare} variant="blue">
+             <div className="text-xs text-gray-500 mb-2 font-medium">TONE OF VOICE (MARKA SESİ)</div>
+             <BulletPoint text="Tek Seslilik: Web sitesinden e-posta imzasına kadar %100 uyumlu hitabet." />
+             <BulletPoint text="Terminoloji Birliği: 7 dildeki teknik çevirilerin (Lowbed, Tiefbett vb.) standardizasyonu." />
+             <BulletPoint text="Profesyonel Nezaket: Müşteri yazışmalarında kullanılacak standart şablonlar." />
+          </CanvasCard>
+
+           <CanvasCard title="Dijital Sağlık Skoru" icon={TrendingUp}>
+             <div className="mt-2">
+               <SimpleBarChart label="Mevcut Durum" value={35} max={100} color="bg-gray-400" />
+               <SimpleBarChart label="Hedeflenen (6 Hafta)" value={92} max={100} color="bg-emerald-500" />
+               <p className="text-[10px] text-gray-400 mt-2 italic text-center">Google Core Web Vitals & SEO Skoru</p>
+             </div>
+          </CanvasCard>
+        </div>
+
+        {/* --- KOLON 2: Ana İçerik & Analiz (Orta) --- */}
+        <div className="md:col-span-6 flex flex-col gap-5">
+          
+          {/* Mülkiyet Kartı */}
+          <CanvasCard title="Tam Mülkiyet Garantisi" icon={Lock} variant="success" className="bg-gradient-to-r from-emerald-50 to-white">
+             <div className="flex flex-col md:flex-row gap-4 items-center">
+                <div className="flex-1">
+                   <p className="text-sm font-medium text-emerald-900 mb-3">
+                     Semanur Ayyıldız sistemi kurar, anahtarı müşteriye teslim eder. Bağlayıcılık yoktur, tam özgürlük vardır.
+                   </p>
+                   <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-white p-2 rounded-lg border border-emerald-100 shadow-sm">
+                         <span className="text-[10px] font-bold text-emerald-600 uppercase block">Reseller Hesabı</span>
+                         <span className="text-xs font-bold text-slate-700">Vega Trailer Adına</span>
+                      </div>
+                      <div className="bg-white p-2 rounded-lg border border-emerald-100 shadow-sm">
+                         <span className="text-[10px] font-bold text-emerald-600 uppercase block">Yönetici Yetkisi</span>
+                         <span className="text-xs font-bold text-slate-700">Firma Sahibinde</span>
+                      </div>
+                   </div>
                 </div>
-                <h4 className="font-bold text-slate-900 text-sm mt-1">{title}</h4>
-                <p className="text-xs text-slate-500 leading-relaxed">{desc}</p>
+                <Shield className="w-12 h-12 text-emerald-200 hidden md:block" />
+             </div>
+          </CanvasCard>
+
+          {/* SWOT ANALİZİ */}
+          <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm">
+            <div className="flex items-center gap-2 mb-4 border-b border-gray-100 pb-3">
+              <BarChart2 className="w-5 h-5 text-indigo-600" />
+              <h3 className="font-bold text-gray-800 uppercase text-xs tracking-widest">Dijital SWOT Analizi</h3>
             </div>
-        );
-
-        const FutureServiceCard = ({ icon: Icon, title, items, colorClass, bgClass }) => (
-            <div className={`p-4 rounded-2xl border ${bgClass} hover:shadow-md transition-all duration-300 h-full`}>
-                <div className={`w-10 h-10 rounded-xl ${colorClass} text-white flex items-center justify-center mb-3 shadow-sm`}>
-                <Icon size={20} />
-                </div>
-                <h4 className="font-bold text-slate-800 text-sm mb-2">{title}</h4>
-                <ul className="space-y-1.5">
-                {items.map((item, i) => (
-                    <li key={i} className="text-[10px] font-medium text-slate-600 flex items-center gap-1.5">
-                    <span className={`w-1 h-1 rounded-full ${colorClass}`}></span>
-                    {item}
-                    </li>
-                ))}
-                </ul>
+            <div className="grid grid-cols-2 gap-3 h-64">
+              <SwotBox type="S" label="GÜÇLÜ YÖNLER (Strengths)" items={["40+ Yıllık Üretim Tecrübesi", "VDI Sertifikalı Ürün Gamı", "Güçlü İhracat Kapasitesi", "Yerleşik Fiziksel Marka Bilinirliği"]} />
+              <SwotBox type="W" label="ZAYIF YÖNLER (Weaknesses)" items={["Dağınık Dijital Varlıklar", "Eski Teknoloji Web Sitesi", "Standartlaşmamış Kurumsal İletişim", "Pasif Sosyal Medya Kullanımı"]} />
+              <SwotBox type="O" label="FIRSATLAR (Opportunities)" items={["LinkedIn Üzerinden B2B Satış", "Yapay Zeka Aramalarında Öne Çıkma", "Gelişmekte Olan Pazarlar (Afrika/Asya)", "Online Katalog ile Hızlı Teklif"]} />
+              <SwotBox type="T" label="TEHDİTLER (Threats)" items={["Rakiplerin Dijital Agresifliği", "Siber Güvenlik / Spam Riskleri", "Veri Kaybı (Yedekleme Eksikliği)", "Global Ekonomik Durgunluk"]} />
             </div>
-        );
+          </div>
 
-        // --- ANA UYGULAMA BİLEŞENİ ---
+          {/* GLOBAL COMPETITOR GAP ANALYSIS */}
+          <CanvasCard title="Global Rekabet GAP Analizi" icon={Globe}>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-gray-100 text-gray-400 font-bold uppercase tracking-wider text-[10px]">
+                    <th className="pb-3 pl-2">Kriter</th>
+                    <th className="pb-3 text-gray-800 w-1/3">Global Rakipler (Benchmark)</th>
+                    <th className="pb-3 text-red-400">Vega (Mevcut)</th>
+                    <th className="pb-3 text-emerald-600">Vega (Hedef 2026)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50 text-[11px]">
+                  <tr className="group hover:bg-gray-50 transition-colors">
+                    <td className="py-3 pl-2 font-bold text-slate-700">Benchmark Web</td>
+                    <td className="py-3 text-gray-600 italic">
+                      <div>• Kaessbohrer.com</div>
+                      <div>• Goldhofer.com</div>
+                      <div>• Nooteboom.com</div>
+                    </td>
+                    <td className="py-3 text-red-400 font-medium">Standart Site</td>
+                    <td className="py-3 text-emerald-600 font-bold">Global Standartta Arayüz</td>
+                  </tr>
+                  <tr className="group hover:bg-gray-50 transition-colors">
+                    <td className="py-3 pl-2 font-bold text-slate-700">Satış Modeli</td>
+                    <td className="py-3 text-gray-600">Stok Bulucu / Bayi Ağı</td>
+                    <td className="py-3 text-red-400 font-medium">Belirsiz / Manuel</td>
+                    <td className="py-3 text-emerald-600 font-bold">
+                      E-Katalog (Satış Yok)
+                      <div className="text-[9px] font-normal text-emerald-500">Doğrudan Teklif Odaklı</div>
+                    </td>
+                  </tr>
+                  <tr className="group hover:bg-gray-50 transition-colors">
+                    <td className="py-3 pl-2 font-bold text-slate-700">Dijital Showroom</td>
+                    <td className="py-3 text-gray-600">Video & 360° Görünüm</td>
+                    <td className="py-3 text-red-400 font-medium">Statik Resimler</td>
+                    <td className="py-3 text-emerald-600 font-bold">Video Katalog</td>
+                  </tr>
+                  <tr className="group hover:bg-gray-50 transition-colors">
+                    <td className="py-3 pl-2 font-bold text-slate-700">Teklif & İletişim</td>
+                    <td className="py-3 text-gray-600">Konfigüratör + Chat</td>
+                    <td className="py-3 text-red-400 font-medium">Manuel (Kişisel WP)</td>
+                    <td className="py-3 text-emerald-600 font-bold">
+                      Hızlı Teklif + WP Business
+                      <div className="text-[9px] font-normal text-emerald-500">Ürün Uzmanıyla Anlık Chat & Meta Panel</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </CanvasCard>
 
-        const VegaTrailerCanvas = () => {
-            return (
-                <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans p-4 md:p-8 selection:bg-red-100 selection:text-red-900">
-                
-                {/* HEADER */}
-                <div className="max-w-7xl mx-auto mb-8">
-                    <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-center gap-6 relative overflow-hidden">
-                    <div className="flex items-center gap-6 z-10">
-                        <div className="w-16 h-16 bg-red-700 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-red-700/30">
-                        <span className="font-black text-2xl tracking-tighter">V</span>
-                        </div>
-                        <div>
-                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">VEGA TRAILER</h1>
-                        <div className="flex items-center gap-2 mt-1 text-slate-500 font-medium">
-                            <span>Kurumsal Dönüşüm & Marka Entegrasyonu</span>
-                            <span className="w-1 h-1 rounded-full bg-slate-300"></span>
-                            <span className="text-red-600 font-semibold">2026 Stratejik Planı</span>
-                        </div>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-4 bg-slate-50 px-5 py-3 rounded-2xl border border-slate-100 z-10">
-                        <div className="text-right">
-                        <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Proje Yöneticisi</div>
-                        <div className="font-bold text-slate-800 text-lg">Semanur Ayyıldız</div>
-                        </div>
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white font-bold shadow-md">SA</div>
-                    </div>
-                    <div className="absolute inset-0 opacity-20 z-0" style={{backgroundImage: "url('https://grainy-gradients.vercel.app/noise.svg')"}}></div>
-                    </div>
+          {/* Kıyaslama Tablosu */}
+          <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm flex flex-col gap-4">
+             <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
+                <Table className="w-5 h-5 text-red-600" />
+                <h3 className="font-bold text-gray-800 uppercase text-xs tracking-widest">Sistem Dönüşüm Tablosu</h3>
+             </div>
+             <div className="space-y-3">
+                <ComparisonCard 
+                   category="E-Posta Güvenliği" 
+                   oldSys="Standart Hosting Mail" 
+                   newSys="Google Workspace" 
+                   oldDesc="Yüksek spam riski, güvenilmez IP, veri kaybı ihtimali." 
+                   newDesc="%99.9 Uptime, AI destekli spam koruması, yasal arşivleme." 
+                />
+                 <ComparisonCard 
+                   category="Marka Tutarlılığı" 
+                   oldSys="Kişisel İnisiyatifler" 
+                   newSys="Merkezi Yönetim" 
+                   oldDesc="Her çalışanın imzası ve iletişim dili farklı, dağınık görüntü." 
+                   newDesc="HTML kodlu sabit imzalar, tek tip kurumsal dil ve profil." 
+                />
+             </div>
+          </div>
+        </div>
+
+        {/* --- KOLON 3: Teknik & Hedefler (Sağ) --- */}
+        <div className="md:col-span-3 flex flex-col gap-5">
+
+          {/* YENİ EKLENEN KART: Meta & WhatsApp */}
+          <CanvasCard title="Meta & WhatsApp Entegrasyonu" icon={Smartphone} variant="whatsapp">
+            <div className="text-xs text-green-700 font-bold mb-2">KURUMSAL İLETİŞİM ALTYAPISI</div>
+             <BulletPoint text="Business API: Web sitesinde 'Hemen Teklif Al' butonu ile WhatsApp Business sohbeti." />
+             <BulletPoint text="Uzman Yönlendirme: Konuya göre (Lowbed/Damper) ilgili mühendise otomatik aktarım." />
+             <BulletPoint text="Meta Suite: Facebook, Instagram ve WP mesajlarının tek panelden yönetimi." />
+          </CanvasCard>
+
+          <CanvasCard title="E-Katalog Yapısı" icon={ShoppingBag} variant="default">
+             <div className="text-xs text-red-700 font-bold mb-2">SATIŞ DEĞİL, TEKLİF YÖNETİMİ</div>
+             <BulletPoint text="Filtreleme: Tonaj, Aks Sayısı ve Yük Tipi'ne göre akıllı ürün bulucu." />
+             <BulletPoint text="Teklif Sepeti: Müşteri birden fazla ürünü 'Teklif Listesine' ekler, tek seferde fiyat ister." />
+             <BulletPoint text="PDF İndir: Her ürün sayfası için otomatik oluşturulan teknik föy." />
+          </CanvasCard>
+          
+          <CanvasCard title="Dijital İhracat Stratejisi" icon={Linkedin} className="bg-[#0077b5]/5 border-[#0077b5]/20">
+             <div className="text-xs text-[#0077b5] font-bold mb-2">LINKEDIN & SOSYAL AĞ</div>
+             <BulletPoint text="Showcase Vitrini: Fabrika sahasından profesyonel operasyon videoları." />
+             <BulletPoint text="Satış Ekibi Ağı: Personel profillerinin 'Vega Elçisi'ne dönüştürülmesi." />
+             <BulletPoint text="Güven Endeksi: Avrupalı alıcılar için şeffaf doğrulama." />
+          </CanvasCard>
+
+           <CanvasCard title="AI & GEO Optimizasyonu" icon={Cpu} className="border-purple-100 bg-purple-50/30">
+             <div className="text-xs text-purple-700 font-bold mb-2">YAPAY ZEKA GÖRÜNÜRLÜĞÜ</div>
+             <BulletPoint text="Schema Markup: Google'ın ürünleri 'anlamasını' sağlayan kodlama." />
+             <BulletPoint text="Entity Building: 'Güvenilir Üretici' etiketinin dijital inşası." />
+             <BulletPoint text="Sesli Arama: 'Siri, lowbed üreticisi bul' komutlarına uyum." />
+          </CanvasCard>
+
+          <CanvasCard title="Sprint Takvimi" icon={Calendar}>
+             <div className="space-y-3">
+               <div className="flex justify-between items-center text-xs border-b border-gray-100 pb-1">
+                 <span className="text-gray-500">Hafta 1-2</span>
+                 <span className="font-bold text-slate-800">Altyapı & Google WS</span>
+               </div>
+               <div className="flex justify-between items-center text-xs border-b border-gray-100 pb-1">
+                 <span className="text-gray-500">Hafta 3-4</span>
+                 <span className="font-bold text-slate-800">Tasarım & İçerik</span>
+               </div>
+               <div className="flex justify-between items-center text-xs">
+                 <span className="text-gray-500">Hafta 5-6</span>
+                 <span className="font-bold text-emerald-600">Test & Canlı Yayın</span>
+               </div>
+             </div>
+          </CanvasCard>
+
+          <CanvasCard title="Proje Çıktıları" icon={Award}>
+             <BulletPoint text="Sıfır Spam Riski" highlight={true} />
+             <BulletPoint text="Kurumsal Hafıza" highlight={true} />
+             <BulletPoint text="Yüksek Dönüşüm" highlight={true} />
+          </CanvasCard>
+
+        </div>
+
+        {/* --- NEDEN SEMANUR AYYILDIZ? --- */}
+        <div className="md:col-span-12 mt-4 mb-2">
+           <div className="bg-slate-100 p-6 rounded-[2rem] border border-slate-200">
+             <div className="flex items-center gap-3 mb-4">
+                <div className="p-2 bg-slate-900 rounded-lg text-white">
+                  <UserCheck size={24} />
                 </div>
-
-                {/* MAIN GRID */}
-                <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 auto-rows-auto">
-
-                    {/* --- KOLON 1: Vizyon & Dil (Sol) --- */}
-                    <div className="md:col-span-3 flex flex-col gap-5">
-                    <CanvasCard title="Stratejik Vizyon" icon={Target} variant="highlight">
-                        <p className="font-medium text-slate-900 italic border-l-2 border-red-500 pl-3 mb-3">
-                        "40 yıllık endüstriyel mirası, modern teknolojinin diliyle dünyaya anlatmak."
-                        </p>
-                        <BulletPoint text="Global Güven İnşası: Avrupa pazarında 'Premium Partner' algısını yerleştirmek." />
-                        <BulletPoint text="Sürdürülebilir İmaj: Zamandan bağımsız, tutarlı bir kurumsal kimlik." />
-                    </CanvasCard>
-
-                    <CanvasCard title="Kurumsal Dil & Bütünlük" icon={MessageSquare} variant="blue">
-                        <div className="text-xs text-gray-500 mb-2 font-medium">TONE OF VOICE (MARKA SESİ)</div>
-                        <BulletPoint text="Tek Seslilik: Web sitesinden e-posta imzasına kadar %100 uyumlu hitabet." />
-                        <BulletPoint text="Terminoloji Birliği: 7 dildeki teknik çevirilerin (Lowbed, Tiefbett vb.) standardizasyonu." />
-                        <BulletPoint text="Profesyonel Nezaket: Müşteri yazışmalarında kullanılacak standart şablonlar." />
-                    </CanvasCard>
-
-                    <CanvasCard title="Dijital Sağlık Skoru" icon={TrendingUp}>
-                        <div className="mt-2">
-                        <SimpleBarChart label="Mevcut Durum" value={35} max={100} color="bg-gray-400" />
-                        <SimpleBarChart label="Hedeflenen (6 Hafta)" value={92} max={100} color="bg-emerald-500" />
-                        <p className="text-[10px] text-gray-400 mt-2 italic text-center">Google Core Web Vitals & SEO Skoru</p>
-                        </div>
-                    </CanvasCard>
-                    </div>
-
-                    {/* --- KOLON 2: Ana İçerik & Analiz (Orta) --- */}
-                    <div className="md:col-span-6 flex flex-col gap-5">
-                    
-                    {/* Mülkiyet Kartı */}
-                    <CanvasCard title="Tam Mülkiyet Garantisi" icon={Lock} variant="success" className="bg-gradient-to-r from-emerald-50 to-white">
-                        <div className="flex flex-col md:flex-row gap-4 items-center">
-                            <div className="flex-1">
-                            <p className="text-sm font-medium text-emerald-900 mb-3">
-                                Semanur Ayyıldız sistemi kurar, anahtarı müşteriye teslim eder. Bağlayıcılık yoktur, tam özgürlük vardır.
-                            </p>
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="bg-white p-2 rounded-lg border border-emerald-100 shadow-sm">
-                                    <span className="text-[10px] font-bold text-emerald-600 uppercase block">Reseller Hesabı</span>
-                                    <span className="text-xs font-bold text-slate-700">Vega Trailer Adına</span>
-                                </div>
-                                <div className="bg-white p-2 rounded-lg border border-emerald-100 shadow-sm">
-                                    <span className="text-[10px] font-bold text-emerald-600 uppercase block">Yönetici Yetkisi</span>
-                                    <span className="text-xs font-bold text-slate-700">Firma Sahibinde</span>
-                                </div>
-                            </div>
-                            </div>
-                            <div className="hidden md:block">
-                                <Shield className="w-12 h-12 text-emerald-200" />
-                            </div>
-                        </div>
-                    </CanvasCard>
-
-                    {/* SWOT ANALİZİ */}
-                    <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm">
-                        <div className="flex items-center gap-2 mb-4 border-b border-gray-100 pb-3">
-                        <BarChart2 className="w-5 h-5 text-indigo-600" />
-                        <h3 className="font-bold text-gray-800 uppercase text-xs tracking-widest">Dijital SWOT Analizi</h3>
-                        </div>
-                        <div className="grid grid-cols-2 gap-3 h-64">
-                        <SwotBox type="S" label="GÜÇLÜ YÖNLER (Strengths)" items={["40+ Yıllık Üretim Tecrübesi", "VDI Sertifikalı Ürün Gamı", "Güçlü İhracat Kapasitesi", "Yerleşik Fiziksel Marka Bilinirliği"]} />
-                        <SwotBox type="W" label="ZAYIF YÖNLER (Weaknesses)" items={["Dağınık Dijital Varlıklar", "Eski Teknoloji Web Sitesi", "Standartlaşmamış Kurumsal İletişim", "Pasif Sosyal Medya Kullanımı"]} />
-                        <SwotBox type="O" label="FIRSATLAR (Opportunities)" items={["LinkedIn Üzerinden B2B Satış", "Yapay Zeka Aramalarında Öne Çıkma", "Gelişmekte Olan Pazarlar (Afrika/Asya)", "Online Katalog ile Hızlı Teklif"]} />
-                        <SwotBox type="T" label="TEHDİTLER (Threats)" items={["Rakiplerin Dijital Agresifliği", "Siber Güvenlik / Spam Riskleri", "Veri Kaybı (Yedekleme Eksikliği)", "Global Ekonomik Durgunluk"]} />
-                        </div>
-                    </div>
-
-                    {/* GLOBAL COMPETITOR GAP ANALYSIS */}
-                    <CanvasCard title="Global Rekabet GAP Analizi" icon={Globe}>
-                        <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs">
-                            <thead>
-                            <tr className="border-b border-gray-100 text-gray-400 font-bold uppercase tracking-wider text-[10px]">
-                                <th className="pb-3 pl-2">Kriter</th>
-                                <th className="pb-3 text-gray-800 w-1/3">Global Rakipler (Benchmark)</th>
-                                <th className="pb-3 text-red-400">Vega (Mevcut)</th>
-                                <th className="pb-3 text-emerald-600">Vega (Hedef 2026)</th>
-                            </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-50 text-[11px]">
-                            <tr className="group hover:bg-gray-50 transition-colors">
-                                <td className="py-3 pl-2 font-bold text-slate-700">Benchmark Web</td>
-                                <td className="py-3 text-gray-600 italic">
-                                <div>• Faymonville.com</div>
-                                <div>• Goldhofer.com</div>
-                                <div>• Nooteboom.com</div>
-                                </td>
-                                <td className="py-3 text-red-400 font-medium">Standart Site</td>
-                                <td className="py-3 text-emerald-600 font-bold">Global Standartta Arayüz</td>
-                            </tr>
-                            <tr className="group hover:bg-gray-50 transition-colors">
-                                <td className="py-3 pl-2 font-bold text-slate-700">Satış Modeli</td>
-                                <td className="py-3 text-gray-600">Stok Bulucu / Bayi Ağı</td>
-                                <td className="py-3 text-red-400 font-medium">Belirsiz / Manuel</td>
-                                <td className="py-3 text-emerald-600 font-bold">
-                                E-Katalog (Satış Yok)
-                                <div className="text-[9px] font-normal text-emerald-500">Doğrudan Teklif Odaklı</div>
-                                </td>
-                            </tr>
-                            <tr className="group hover:bg-gray-50 transition-colors">
-                                <td className="py-3 pl-2 font-bold text-slate-700">Dijital Showroom</td>
-                                <td className="py-3 text-gray-600">Video & 360° Görünüm</td>
-                                <td className="py-3 text-red-400 font-medium">Statik Resimler</td>
-                                <td className="py-3 text-emerald-600 font-bold">Video Katalog</td>
-                            </tr>
-                            <tr className="group hover:bg-gray-50 transition-colors">
-                                <td className="py-3 pl-2 font-bold text-slate-700">Teklif & İletişim</td>
-                                <td className="py-3 text-gray-600">Konfigüratör + Chat</td>
-                                <td className="py-3 text-red-400 font-medium">Manuel (Kişisel WP)</td>
-                                <td className="py-3 text-emerald-600 font-bold">
-                                Hızlı Teklif + WP Business
-                                <div className="text-[9px] font-normal text-emerald-500">Ürün Uzmanıyla Anlık Chat & Meta Panel</div>
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
-                        </div>
-                    </CanvasCard>
-
-                    {/* Kıyaslama Tablosu */}
-                    <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm flex flex-col gap-4">
-                        <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
-                            <Table className="w-5 h-5 text-red-600" />
-                            <h3 className="font-bold text-gray-800 uppercase text-xs tracking-widest">Sistem Dönüşüm Tablosu</h3>
-                        </div>
-                        <div className="space-y-3">
-                            <ComparisonCard 
-                            category="E-Posta Güvenliği" 
-                            oldSys="Standart Hosting Mail" 
-                            newSys="Google Workspace" 
-                            oldDesc="Yüksek spam riski, güvenilmez IP, veri kaybı ihtimali." 
-                            newDesc="%99.9 Uptime, AI destekli spam koruması, yasal arşivleme." 
-                            />
-                            <ComparisonCard 
-                            category="Marka Tutarlılığı" 
-                            oldSys="Kişisel İnisiyatifler" 
-                            newSys="Merkezi Yönetim" 
-                            oldDesc="Her çalışanın imzası ve iletişim dili farklı, dağınık görüntü." 
-                            newDesc="HTML kodlu sabit imzalar, tek tip kurumsal dil ve profil." 
-                            />
-                        </div>
-                    </div>
-                    </div>
-
-                    {/* --- KOLON 3: Teknik & Hedefler (Sağ) --- */}
-                    <div className="md:col-span-3 flex flex-col gap-5">
-
-                    {/* YENİ EKLENEN KART: Meta & WhatsApp */}
-                    <CanvasCard title="Meta & WhatsApp Entegrasyonu" icon={Smartphone} variant="whatsapp">
-                        <div className="text-xs text-green-700 font-bold mb-2">KURUMSAL İLETİŞİM ALTYAPISI</div>
-                        <BulletPoint text="Business API: Web sitesinde 'Hemen Teklif Al' butonu ile WhatsApp Business sohbeti." />
-                        <BulletPoint text="Uzman Yönlendirme: Konuya göre (Lowbed/Damper) ilgili mühendise otomatik aktarım." />
-                        <BulletPoint text="Meta Suite: Facebook, Instagram ve WP mesajlarının tek panelden yönetimi." />
-                    </CanvasCard>
-
-                    <CanvasCard title="E-Katalog Yapısı" icon={ShoppingBag} variant="default">
-                        <div className="text-xs text-red-700 font-bold mb-2">SATIŞ DEĞİL, TEKLİF YÖNETİMİ</div>
-                        <BulletPoint text="Filtreleme: Tonaj, Aks Sayısı ve Yük Tipi'ne göre akıllı ürün bulucu." />
-                        <BulletPoint text="Teklif Sepeti: Müşteri birden fazla ürünü 'Teklif Listesine' ekler, tek seferde fiyat ister." />
-                        <BulletPoint text="PDF İndir: Her ürün sayfası için otomatik oluşturulan teknik föy." />
-                    </CanvasCard>
-                    
-                    <CanvasCard title="Dijital İhracat Stratejisi" icon={Linkedin} className="bg-[#0077b5]/5 border-[#0077b5]/20">
-                        <div className="text-xs text-[#0077b5] font-bold mb-2">LINKEDIN & SOSYAL AĞ</div>
-                        <BulletPoint text="Showcase Vitrini: Fabrika sahasından profesyonel operasyon videoları." />
-                        <BulletPoint text="Satış Ekibi Ağı: Personel profillerinin 'Vega Elçisi'ne dönüştürülmesi." />
-                        <BulletPoint text="Güven Endeksi: Avrupalı alıcılar için şeffaf doğrulama." />
-                    </CanvasCard>
-
-                    <CanvasCard title="AI & GEO Optimizasyonu" icon={Cpu} className="border-purple-100 bg-purple-50/30">
-                        <div className="text-xs text-purple-700 font-bold mb-2">YAPAY ZEKA GÖRÜNÜRLÜĞÜ</div>
-                        <BulletPoint text="Schema Markup: Google'ın ürünleri 'anlamasını' sağlayan kodlama." />
-                        <BulletPoint text="Entity Building: 'Güvenilir Üretici' etiketinin dijital inşası." />
-                        <BulletPoint text="Sesli Arama: 'Siri, lowbed üreticisi bul' komutlarına uyum." />
-                    </CanvasCard>
-
-                    <CanvasCard title="Sprint Takvimi" icon={Calendar}>
-                        <div className="space-y-3">
-                        <div className="flex justify-between items-center text-xs border-b border-gray-100 pb-1">
-                            <span className="text-gray-500">Hafta 1-2</span>
-                            <span className="font-bold text-slate-800">Altyapı & Google WS</span>
-                        </div>
-                        <div className="flex justify-between items-center text-xs border-b border-gray-100 pb-1">
-                            <span className="text-gray-500">Hafta 3-4</span>
-                            <span className="font-bold text-slate-800">Tasarım & İçerik</span>
-                        </div>
-                        <div className="flex justify-between items-center text-xs">
-                            <span className="text-gray-500">Hafta 5-6</span>
-                            <span className="font-bold text-emerald-600">Test & Canlı Yayın</span>
-                        </div>
-                        </div>
-                    </CanvasCard>
-
-                    <CanvasCard title="Proje Çıktıları" icon={Award}>
-                        <BulletPoint text="Sıfır Spam Riski" highlight={true} />
-                        <BulletPoint text="Kurumsal Hafıza" highlight={true} />
-                        <BulletPoint text="Yüksek Dönüşüm" highlight={true} />
-                    </CanvasCard>
-
-                    </div>
-
-                    {/* --- NEDEN SEMANUR AYYILDIZ? --- */}
-                    <div className="md:col-span-12 mt-4 mb-2">
-                    <div className="bg-slate-100 p-6 rounded-[2rem] border border-slate-200">
-                        <div className="flex items-center gap-3 mb-4">
-                            <div className="p-2 bg-slate-900 rounded-lg text-white">
-                            <UserCheck size={24} />
-                            </div>
-                            <div>
-                            <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">Proje Liderliği & Güven Protokolü</h3>
-                            <div className="text-xs font-semibold text-slate-500 uppercase tracking-widest">Visual Communication & Digital Transformation Specialist</div>
-                            </div>
-                        </div>
-                        
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                            <ProfileFeature 
-                            icon={Briefcase}
-                            title="Bütüncül Uzmanlık"
-                            desc="Sadece bir web sitesi değil, yaşayan bir dijital ekosistem kurarım. Tasarım, Yazılım ve Strateji süreçlerini tek elden, entegre yönetirim."
-                            />
-                            <ProfileFeature 
-                            icon={Fingerprint}
-                            title="Bağımsız Güvence"
-                            desc="Ajans bağımlılığı yaratmam. Domain, Hosting ve Google hesapları %100 sizin adınıza, sizin kartınızla açılır. Kontrol daima sizdedir."
-                            />
-                            <ProfileFeature 
-                            icon={Lightbulb}
-                            title="Stratejik Yaklaşım"
-                            desc="'Güzel görünen' değil, 'Satan' işler üretirim. Vega Trailer'ın sadece dijital yüzünü değil, B2B satış kabiliyetini de dönüştürürüm."
-                            />
-                            <ProfileFeature 
-                            icon={CheckCircle}
-                            title="Agile Yönetim"
-                            desc="Sürpriz yok. Haftalık raporlar, şeffaf takvim ve net çıktılarla çalışırım. Analiz -> Uygulama -> Test -> Teslim döngüsünü uygularım."
-                            />
-                        </div>
-                    </div>
-                    </div>
-
-                    {/* --- YENİ BÖLÜM: DEVAM PROJELERİ (FUTURE OPPORTUNITIES) --- */}
-                    <div className="md:col-span-12 mt-2 mb-6">
-                    <div className="p-1 rounded-[2.2rem] bg-gradient-to-r from-purple-200 via-pink-200 to-blue-200 shadow-xl">
-                        <div className="bg-white p-6 rounded-[2rem] relative overflow-hidden">
-                            
-                            {/* Header */}
-                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 relative z-10">
-                            <div className="flex items-center gap-3">
-                                <div className="p-2.5 bg-gradient-to-tr from-purple-600 to-blue-600 rounded-xl text-white shadow-lg">
-                                    <Layers size={24} />
-                                </div>
-                                <div>
-                                    <h3 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-blue-600">Devam Projeleri & Sürdürülebilir İş Birliği</h3>
-                                    <p className="text-xs text-slate-500 font-medium mt-0.5">Vega Trailer için dijital dönüşümün sonraki adımları</p>
-                                </div>
-                            </div>
-                            <div className="px-4 py-1.5 rounded-full bg-slate-50 border border-slate-100 text-[10px] font-bold text-slate-400 tracking-wider uppercase">
-                                Next Steps
-                            </div>
-                            </div>
-
-                            {/* Grid Content */}
-                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative z-10">
-                                
-                                <FutureServiceCard 
-                                icon={Layout} 
-                                title="Dijital Medya Yönetimi" 
-                                items={["Sosyal Medya Yönetimi", "Topluluk (Community) Yönetimi", "B2B İçerik Takvimi"]}
-                                colorClass="bg-purple-500"
-                                bgClass="border-purple-100 bg-purple-50/50"
-                                />
-
-                                <FutureServiceCard 
-                                icon={Video} 
-                                title="Görüntüleme & Tasarım" 
-                                items={["Fabrika/Ürün Çekimleri", "Drone Video Prodüksiyon", "Fuar/Katalog Tasarımı"]}
-                                colorClass="bg-pink-500"
-                                bgClass="border-pink-100 bg-pink-50/50"
-                                />
-
-                                <FutureServiceCard 
-                                icon={Bot} 
-                                title="Yapay Zeka İçerikleri" 
-                                items={["AI Tabanlı Blog Yazarlığı", "Otomatik Müşteri Yanıtları", "Veri Analizi & Raporlama"]}
-                                colorClass="bg-blue-500"
-                                bgClass="border-blue-100 bg-blue-50/50"
-                                />
-
-                                <FutureServiceCard 
-                                icon={PenTool} 
-                                title="Görsel İletişim & Danışmanlık" 
-                                items={["Marka Kimliği (Rebranding)", "Proje Danışmanlığı", "Dijital Kriz Yönetimi"]}
-                                colorClass="bg-orange-500"
-                                bgClass="border-orange-100 bg-orange-50/50"
-                                />
-
-                            </div>
-
-                            {/* Decorative BG */}
-                            <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-gradient-to-tl from-blue-100/50 to-purple-100/50 rounded-full blur-3xl -z-0"></div>
-                        </div>
-                    </div>
-                    </div>
-
-                    {/* --- FOOTER --- */}
-                    <div className="md:col-span-12">
-                    <div className="bg-slate-900 rounded-[2rem] p-8 md:p-10 relative overflow-hidden group cursor-pointer shadow-2xl shadow-slate-900/40 hover:scale-[1.01] transition-transform">
-                        <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
-                            <div>
-                                <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">Geleceği İnşa Etmeye Hazırız.</h2>
-                                <p className="text-slate-400 max-w-xl text-sm md:text-base">
-                                Vega Trailer markasını, Semanur Ayyıldız'ın stratejik liderliğinde, hak ettiği global dijital standartlara taşıyın.
-                                </p>
-                            </div>
-                            <a 
-                            href="https://wa.me/905079448462?text=Merhaba,%20Vega%20Trailer%20dijital%20dönüşüm%20projesi%20için%20görüşmek%20istiyorum."
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="bg-red-600 hover:bg-red-500 text-white px-8 py-4 rounded-xl font-bold flex items-center gap-3 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-red-900/50"
-                            >
-                                Dönüşümü Başlat
-                                <ChevronRight className="w-5 h-5" />
-                            </a>
-                        </div>
-                        <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-red-600/20 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2"></div>
-                    </div>
-                    </div>
-
+                <div>
+                   <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">Proje Liderliği & Güven Protokolü</h3>
+                   <div className="text-xs font-semibold text-slate-500 uppercase tracking-widest">Visual Communication & Digital Transformation Specialist</div>
                 </div>
-                </div>
-            );
-        };
+             </div>
+             
+             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <ProfileFeature 
+                  icon={Briefcase}
+                  title="Bütüncül Uzmanlık"
+                  desc="Sadece bir web sitesi değil, yaşayan bir dijital ekosistem kurarım. Tasarım, Yazılım ve Strateji süreçlerini tek elden, entegre yönetirim."
+                />
+                <ProfileFeature 
+                  icon={Fingerprint}
+                  title="Bağımsız Güvence"
+                  desc="Ajans bağımlılığı yaratmam. Domain, Hosting ve Google hesapları %100 sizin adınıza, sizin kartınızla açılır. Kontrol daima sizdedir."
+                />
+                <ProfileFeature 
+                  icon={Lightbulb}
+                  title="Stratejik Yaklaşım"
+                  desc="'Güzel görünen' değil, 'Satan' işler üretirim. Vega Trailer'ın sadece dijital yüzünü değil, B2B satış kabiliyetini de dönüştürürüm."
+                />
+                <ProfileFeature 
+                  icon={CheckCircle}
+                  title="Agile Yönetim"
+                  desc="Sürpriz yok. Haftalık raporlar, şeffaf takvim ve net çıktılarla çalışırım. Analiz -> Uygulama -> Test -> Teslim döngüsünü uygularım."
+                />
+             </div>
+           </div>
+        </div>
 
-        // Uygulamayı Render Et
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<VegaTrailerCanvas />);
-    </script>
-</body>
-</html>
+        {/* --- YENİ BÖLÜM: DEVAM PROJELERİ (FUTURE OPPORTUNITIES) --- */}
+        <div className="md:col-span-12 mt-2 mb-6">
+           <div className="p-1 rounded-[2.2rem] bg-gradient-to-r from-purple-200 via-pink-200 to-blue-200 shadow-xl">
+              <div className="bg-white p-6 rounded-[2rem] relative overflow-hidden">
+                 
+                 {/* Header */}
+                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 relative z-10">
+                   <div className="flex items-center gap-3">
+                      <div className="p-2.5 bg-gradient-to-tr from-purple-600 to-blue-600 rounded-xl text-white shadow-lg">
+                        <Layers size={24} />
+                      </div>
+                      <div>
